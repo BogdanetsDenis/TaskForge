@@ -4,9 +4,10 @@ from queue import Queue, Empty
 
 from files.task import Task
 
-commands = ["e", "r", "1", "2", "3"]
+commands = ["e", "r", "1", "2", "3", "4"]
 line = 48 * "="
 result_queues = {}
+processes = {}
 tasks = []
 running_task_id = []
 
@@ -16,6 +17,7 @@ user_input = {
     commands[2]: "Добавить задачу",
     commands[3]: "Показать задачу",
     commands[4]: "Запустить задачу",
+    commands[5]: "Остановить задачу"
 }
 
 
@@ -57,9 +59,11 @@ def starting_task(task_list):
             result_queue = Queue()
             result_queues[task.id] = result_queue
             print(f"Задача c ID '{task.id}' запускается...")
+            process = activate_subprocess(task.command, task.args, result_queue)
+            processes[task.id] = process
             thread = threading.Thread(
-                target=activate_subprocess,
-                args=(task.command, task.args, result_queue),
+                target = collect_results,
+                args = (process, result_queue),
             )
             thread.start()
             global running_task_id
@@ -75,14 +79,33 @@ def activate_subprocess(command, arguments, result_queue):
     command_parts = ["cmd", "/c", command]
     for argument in arguments:
         command_parts.append(argument)
-    result = subprocess.run(
+    result = subprocess.Popen(
         command_parts,
-        capture_output=True,
+        creationflags=subprocess.CREATE_NEW_CONSOLE,
         text=True,
         encoding="cp866",
     )
-    result_queue.put(result)
+    return result
 
+def collect_results(process, result_queue):
+    stdout, stderr = process.communicate()
+    result_queue.put(subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr))
+
+def stop_task():
+    task_id = input("Введите ID задачи для остановки: ")
+    process = processes.get(task_id)  
+    if process is None:
+        print("Запущенный процесс с таким ID не найден.")
+    elif process.poll() is None:
+        result = subprocess.run(
+        ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+        capture_output=True,
+        text=True,
+        )
+    if result.returncode == 0:
+        print(f"Процесс задачи {task_id} и его дочерние процессы остановлены.")
+    else:
+        print(f"Не удалось остановить процесс: {result.stderr}")
 
 def task_is_run():
     for task in tasks:
@@ -92,10 +115,11 @@ def task_is_run():
                 try:
                     result = result_queue.get_nowait()
                     if result.returncode == 0:
-                        task.status = result.stdout
+                        task.status = result.stdout or "Выполнено успешно"
                     else:
-                        task.status = result.stderr
+                        task.status = result.stderr or f"Завершено с кодом {result.returncode}"
                     running_task_id.remove(task.id)
                     del result_queues[task.id]
+                    del processes[task.id]
                 except Empty:
                     pass
