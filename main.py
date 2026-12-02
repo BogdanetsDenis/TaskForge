@@ -11,7 +11,6 @@ from files.data import (
     user_input,
 )
 
-
 status = 0
 while status == 0 or status == 1:
 
