@@ -40,11 +40,25 @@ def create_task(task_list):
     arguments = arguments.split(" ")
     return Task(task_id, name, command, arguments)
 
+def statistics(task_list):
+    completed = 0
+    is_carried_out = 0
+    ready_for_launch = 0
+    for el in task_list:
+        if el.status == "Выполняется":
+            is_carried_out += 1
+        elif el.status == "Готово к запуску":
+            ready_for_launch += 1
+        else:
+            completed += 1
+    print(f"Готово к запуску: {ready_for_launch}, Выполняется: {is_carried_out}, Завершено: {completed}")
+
 
 def print_task(task_list):
     print(line)
     for task in task_list:
         print(task)
+    statistics(task_list)
     print(line)
 
 

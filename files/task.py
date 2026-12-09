@@ -15,6 +15,6 @@ class Task:
 
     def __str__(self):
         return (
-            f"\nID: {self.id} \nName: {self.name} \nCommand: {self.command} "
+            f"\nID: {self.id} \nName: {self.name} \nCommand: {self.command}"
             f"\nArgs: {self.args} \nStatus: {self.status}"
         )
