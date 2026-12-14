@@ -86,6 +86,6 @@ Status: Завершено с кодом 1
 
 Выберете действие:  
 ## Автор
-
+```
 Богданец Денис
 GitHub: (https://github.com/BogdanetsDenis/)
