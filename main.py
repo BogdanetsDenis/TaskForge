@@ -16,11 +16,14 @@ while status == 0 or status == 1:
     status = 0
     i = 0
 
-    print(f"{line}\n\t\tTASKFORGE v1.1\n{line}")
-
-    for _ in commands:
-        print(f"{commands[i]}. {user_input[commands[i]]}")
-        i += 1
+    print(f"┌─ TaskForge v1.2 ────────────────────────────────────────────┐")
+    print(f"│ ┌─ Меню ─────────┐  ┌─ Задачи ────────────────────────────┐ │")
+    print(f"│ │ e. Выход       │  │ │ ID │ Name    │ Command  │ Args…   │ │")
+    print(f"│ │ r. Перезапуск  │  │ │ 1  │ Name    │ echo     │ Hello…  │ │")
+    print(f"│ │ 1. Добавить    │  │ │ 2  │ Ping    │ ping     │ 127.0…  │ │")
+    print(f"│ │ 2. Показать    │  │ │    │         │          │         │ │")
+    print(f"│ │ 3. Запустить   │  │ │    │         │          │         │ │")
+    print(f"│ └────────────────┘  └─────────────────────────────────────┘ │")
 
     while status == 0:
         act = input("\nВыберете действие: ")
